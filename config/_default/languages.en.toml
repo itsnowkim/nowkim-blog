@@ -1,0 +1,27 @@
+disabled = false
+locale = "en"
+label = "English"
+weight = 1
+title = "Hyunjae Kim"
+contentDir = "content/en"
+
+[params]
+  displayName = "EN"
+  isoCode = "en"
+  rtl = false
+  dateFormat = "2 January 2006"
+  # logo = "img/logo.png"
+  # secondaryLogo = "img/secondary-logo.png"
+  # description = "My awesome website"
+  # copyright = "Copy, _right?_ :thinking_face:"
+
+[params.author]
+  name = "Hyunjae Kim"
+  email = "peter.hyunjae@gmail.com"
+  image = "img/blowfish_logo.png"
+  imageQuality = 96
+  headline = "Android Camera Framework Software Engineer"
+  bio = "Software engineer focused on Android camera frameworks, and performance optimization."
+  links = [
+    { github = "https://github.com/itsnowkim" }
+  ]

@@ -1,0 +1,15 @@
+[[main]]
+  name = "About"
+  pageRef = "about"
+  weight = 20
+
+[[main]]
+  name = "GitHub"
+  pre = "github"
+  url = "https://github.com/itsnowkim"
+  weight = 40
+
+[[footer]]
+  name = "GitHub"
+  url = "https://github.com/itsnowkim"
+  weight = 10
