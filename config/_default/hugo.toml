@@ -3,7 +3,7 @@
 # https://blowfish.page/docs/getting-started/
 
 theme = "blowfish" # UNCOMMENT THIS LINE
-baseURL = "https://nowkim-blog.netlify.app/"
+baseURL = "https://nowkim.dev/"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = true
 
