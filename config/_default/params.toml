@@ -168,11 +168,11 @@ forgejoDefaultServer = "https://v11.next.forgejo.org"
   # domain = "llama.yoursite.com"
 
 [umamiAnalytics]
-  websiteid = "ffe3ced3-270a-4f46-961d-f93c4df98692"
-  # domain = "nowkim.dev,www.nowkim.dev"
-  dataDomains = "nowkim.dev,www.nowkim.dev"
+  # websiteid = "ABC12345"
+  # domain = "llama.yoursite.com"
+  # dataDomains = "yoursite.com,yoursite2.com"
   # scriptName = ""
-  enableTrackEvent = true
+  # enableTrackEvent = true
 
 [selineAnalytics]
   # token = "XXXXXX"
