@@ -1,13 +1,16 @@
 {{ $postKey := replace .TranslationKey "page/" "" }}
 
-<span>
-  <span
-    class="nowkim-like-count"
-    data-post="{{ $postKey }}"
-    title="likes"
-  >0</span>
+<button
+  type="button"
+  class="nowkim-like-action inline-flex items-center gap-1 transition-colors hover:text-red-500"
+  data-post="{{ $postKey }}"
+  aria-label="Like this post"
+  aria-pressed="false"
+  title="likes"
+>
+  <span class="nowkim-like-count">0</span>
 
-  <span class="inline-block align-text-bottom">
-    {{ partial "icon.html" "heart" }}
+  <span class="nowkim-like-heart inline-block align-text-bottom">
+    {{ partial "icon.html" "heart-empty" }}
   </span>
-</span>
+</button>
