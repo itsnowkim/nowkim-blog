@@ -1,63 +1,91 @@
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".goatcounter-view-count").forEach(async (element) => {
-      const path = element.dataset.goatcounterPath;
+    const VISITOR_COOKIE = "nowkim_vid";
+    const viewElements = document.querySelectorAll(".nowkim-view-action");
+    const buttons = document.querySelectorAll(".nowkim-like-action");
+
+    function ensureVisitorCookie() {
+      const hasVisitorCookie = document.cookie
+        .split("; ")
+        .some((cookie) => cookie.startsWith(`${VISITOR_COOKIE}=`));
+
+      if (hasVisitorCookie) {
+        return;
+      }
+
+      const visitorId =
+        globalThis.crypto?.randomUUID?.() ??
+        `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const secure = location.protocol === "https:" ? "; Secure" : "";
+
+      // Set the visitor cookie once so concurrent requests share the same ID.
+      document.cookie =
+        `${VISITOR_COOKIE}=${encodeURIComponent(visitorId)}; ` +
+        `Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    }
+
+    function revealView(element) {
+      element.classList.remove("invisible");
+      element.querySelector(".nowkim-view-count")?.classList.remove("invisible");
+    }
+
+    function revealLike(button) {
+      button.classList.remove("invisible");
+      button.querySelector(".nowkim-like-count")?.classList.remove("invisible");
+    }
+
+    async function loadView(element) {
+      const post = element.dataset.post;
+      const increment = element.dataset.increment === "true";
+
+      if (!post) {
+        revealView(element);
+        return;
+      }
 
       try {
         const response = await fetch(
-          "https://nowkim.goatcounter.com/counter/" +
-          encodeURIComponent(path) +
-          ".json"
+          `/.netlify/functions/views?post=${encodeURIComponent(post)}&increment=${increment ? "1" : "0"}`
         );
 
-        if (response.status === 404) {
-          element.textContent = "0";
-          return;
-        }
-
         if (!response.ok) {
-          throw new Error("Failed to load view count");
+          throw new Error(`Views GET failed: ${response.status}`);
         }
 
         const data = await response.json();
-        element.textContent = data.count;
+        const count = element.querySelector(".nowkim-view-count");
+
+        count.textContent = data.views;
       } catch (error) {
-        console.error("GoatCounter view count:", error);
+        console.error("Failed to load views:", error);
+      } finally {
+        revealView(element);
       }
-    });
-  });
-</script>
+    }
 
-<script>
-  document.addEventListener("DOMContentLoaded", async () => {
-    const buttons = document.querySelectorAll(".nowkim-like-action");
-
-    function update(button, data) {
+    function renderLike(button, data) {
       const count = button.querySelector(".nowkim-like-count");
       const heart = button.querySelector(".nowkim-like-heart");
 
       count.textContent = data.likes;
-
-      button.setAttribute(
-        "aria-pressed",
-        data.liked ? "true" : "false"
-      );
+      button.setAttribute("aria-pressed", data.liked ? "true" : "false");
 
       if (data.liked) {
         button.classList.add("text-red-500");
-        heart.innerHTML = `
-        {{ partial "icon.html" "heart" }}
-      `;
+        heart.innerHTML = `{{ partial "icon.html" "heart" }}`;
       } else {
         button.classList.remove("text-red-500");
-        heart.innerHTML = `
-        {{ partial "icon.html" "heart-empty" }}
-      `;
+        heart.innerHTML = `{{ partial "icon.html" "heart-empty" }}`;
       }
     }
 
-    async function load(button) {
+    async function loadLike(button) {
       const post = button.dataset.post;
+
+      if (!post) {
+        revealLike(button);
+        return;
+      }
 
       try {
         const response = await fetch(
@@ -68,15 +96,23 @@
           throw new Error(`Likes GET failed: ${response.status}`);
         }
 
-        update(button, await response.json());
+        renderLike(button, await response.json());
       } catch (error) {
         console.error("Failed to load likes:", error);
+      } finally {
+        revealLike(button);
       }
     }
 
-    await Promise.all(
-      [...buttons].map(load)
-    );
+    ensureVisitorCookie();
+
+    Promise.all([...viewElements].map(loadView)).catch((error) => {
+      console.error("Failed to load some views:", error);
+    });
+
+    Promise.all([...buttons].map(loadLike)).catch((error) => {
+      console.error("Failed to load some likes:", error);
+    });
 
     buttons.forEach((button) => {
       button.addEventListener("click", async () => {
@@ -96,11 +132,12 @@
             throw new Error(`Likes POST failed: ${response.status}`);
           }
 
-          update(button, await response.json());
+          renderLike(button, await response.json());
         } catch (error) {
           console.error("Failed to toggle like:", error);
         } finally {
           button.disabled = false;
+          revealLike(button);
         }
       });
     });

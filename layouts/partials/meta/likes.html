@@ -1,14 +1,17 @@
 {{ $postKey := replace .TranslationKey "page/" "" }}
+{{ $postKey = replaceRE "^/+" "" $postKey }}
+{{ $postKey = replaceRE "/+" "-" $postKey }}
+{{ $postKey = replaceRE "[^a-zA-Z0-9_-]" "-" $postKey }}
 
 <button
   type="button"
-  class="nowkim-like-action inline-flex items-center gap-1 transition-colors hover:text-red-500"
+  class="nowkim-like-action invisible inline-flex items-center gap-1 transition-colors hover:text-red-500"
   data-post="{{ $postKey }}"
   aria-label="Like this post"
   aria-pressed="false"
   title="likes"
 >
-  <span class="nowkim-like-count">0</span>
+  <span class="nowkim-like-count invisible">0</span>
 
   <span class="nowkim-like-heart inline-block align-text-bottom">
     {{ partial "icon.html" "heart-empty" }}

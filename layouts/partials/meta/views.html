@@ -1,9 +1,23 @@
-<span>
-  <span
-    class="goatcounter-view-count"
-    data-goatcounter-path="{{ .RelPermalink }}"
-    title="views"
-  >0</span>
+{{ $page := . }}
+{{ $shouldIncrement := false }}
+
+{{ if reflect.IsMap . }}
+  {{ $page = .page }}
+  {{ $shouldIncrement = .increment | default false }}
+{{ end }}
+
+{{ $postKey := replace $page.TranslationKey "page/" "" }}
+{{ $postKey = replaceRE "^/+" "" $postKey }}
+{{ $postKey = replaceRE "/+" "-" $postKey }}
+{{ $postKey = replaceRE "[^a-zA-Z0-9_-]" "-" $postKey }}
+
+<span
+  class="nowkim-view-action invisible inline-flex items-center gap-1"
+  data-post="{{ $postKey }}"
+  data-increment="{{ if $shouldIncrement }}true{{ else }}false{{ end }}"
+  title="views"
+>
+  <span class="nowkim-view-count invisible">0</span>
   <span class="inline-block align-text-bottom">
     {{ partial "icon.html" "eye" }}
   </span>
