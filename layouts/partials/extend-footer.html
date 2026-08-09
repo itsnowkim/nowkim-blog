@@ -27,3 +27,117 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const counts = document.querySelectorAll(".nowkim-like-count");
+  const buttons = document.querySelectorAll(".nowkim-like-button");
+
+  const elementsByPost = new Map();
+
+  counts.forEach((element) => {
+    const post = element.dataset.post;
+
+    if (!elementsByPost.has(post)) {
+      elementsByPost.set(post, {
+        counts: [],
+        buttons: [],
+      });
+    }
+
+    elementsByPost.get(post).counts.push(element);
+  });
+
+  buttons.forEach((button) => {
+    const post = button.dataset.post;
+
+    if (!elementsByPost.has(post)) {
+      elementsByPost.set(post, {
+        counts: [],
+        buttons: [],
+      });
+    }
+
+    elementsByPost.get(post).buttons.push(button);
+  });
+
+  function update(post, data) {
+    const group = elementsByPost.get(post);
+
+    if (!group) {
+      return;
+    }
+
+    group.counts.forEach((element) => {
+      element.textContent = data.likes;
+    });
+
+    group.buttons.forEach((button) => {
+      const filled = button.querySelector(".nowkim-like-heart-filled");
+      const empty = button.querySelector(".nowkim-like-heart-empty");
+
+      button.setAttribute(
+        "aria-pressed",
+        data.liked ? "true" : "false"
+      );
+
+      if (data.liked) {
+        filled?.classList.remove("hidden");
+        empty?.classList.add("hidden");
+      } else {
+        filled?.classList.add("hidden");
+        empty?.classList.remove("hidden");
+      }
+    });
+  }
+
+  async function load(post) {
+    try {
+      const response = await fetch(
+        `/.netlify/functions/likes?post=${encodeURIComponent(post)}`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Likes GET failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      update(post, data);
+    } catch (error) {
+      console.error("Failed to load likes:", error);
+    }
+  }
+
+  await Promise.all(
+    [...elementsByPost.keys()].map(load)
+  );
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", async () => {
+      const post = button.dataset.post;
+
+      try {
+        button.disabled = true;
+
+        const response = await fetch(
+          `/.netlify/functions/likes?post=${encodeURIComponent(post)}`,
+          {
+            method: "POST",
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Likes POST failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        update(post, data);
+      } catch (error) {
+        console.error("Failed to toggle like:", error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+});
+</script>

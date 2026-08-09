@@ -1,0 +1,13 @@
+{{ $postKey := replace .TranslationKey "page/" "" }}
+
+<span>
+  <span
+    class="nowkim-like-count"
+    data-post="{{ $postKey }}"
+    title="likes"
+  >0</span>
+
+  <span class="inline-block align-text-bottom">
+    {{ partial "icon.html" "heart" }}
+  </span>
+</span>

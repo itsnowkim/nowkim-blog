@@ -1,0 +1,20 @@
+{{ $postKey := replace .TranslationKey "page/" "" }}
+
+<span>
+  <button
+    type="button"
+    class="nowkim-like-button rounded-md border border-primary-400 px-1 py-[1px] text-xs font-normal text-primary-700 dark:border-primary-600 dark:text-primary-400"
+    data-post="{{ $postKey }}"
+    aria-pressed="false"
+  >
+    <span class="nowkim-like-heart-filled hidden inline-block align-text-bottom">
+      {{ partial "icon.html" "heart" }}
+    </span>
+
+    <span class="nowkim-like-heart-empty inline-block align-text-bottom">
+      {{ partial "icon.html" "heart-empty" }}
+    </span>
+
+    <span class="nowkim-like-button-text">&nbsp;Like</span>
+  </button>
+</span>
