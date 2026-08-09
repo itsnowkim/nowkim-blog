@@ -1,0 +1,102 @@
+{{ $giscus := site.Params.giscus }}
+{{ $repo := $giscus.repo | default "" }}
+{{ $repoId := $giscus.repoId | default "" }}
+{{ $category := $giscus.category | default "" }}
+{{ $categoryId := $giscus.categoryId | default "" }}
+{{ $term := .Params.translationKey | default .TranslationKey | default .RelPermalink }}
+{{ $lang := lower (.Site.Language.Lang | default "en") }}
+{{ $langFallback := $giscus.langFallback | default "en" }}
+{{ $themeLight := $giscus.themeLight | default "light" }}
+{{ $themeDark := $giscus.themeDark | default "dark" }}
+{{ $strict := $giscus.strict | default true }}
+{{ $reactionsEnabled := $giscus.reactionsEnabled | default true }}
+{{ $emitMetadata := $giscus.emitMetadata | default false }}
+{{ $inputPosition := $giscus.inputPosition | default "bottom" }}
+{{ $loading := $giscus.loading | default "lazy" }}
+
+{{ if not (in (slice "en" "ko") $lang) }}
+  {{ $lang = $langFallback }}
+{{ end }}
+
+{{ if and $repo $repoId $category $categoryId }}
+  <div class="not-prose mt-10">
+    <div id="giscus-comments"></div>
+  </div>
+
+  <script>
+    (() => {
+      const container = document.getElementById("giscus-comments");
+
+      if (!container || container.dataset.loaded === "true") {
+        return;
+      }
+
+      const config = {
+        repo: {{ $repo | jsonify }},
+        repoId: {{ $repoId | jsonify }},
+        category: {{ $category | jsonify }},
+        categoryId: {{ $categoryId | jsonify }},
+        term: {{ $term | jsonify }},
+        lang: {{ $lang | jsonify }},
+        themeLight: {{ $themeLight | jsonify }},
+        themeDark: {{ $themeDark | jsonify }},
+        strict: {{ if $strict }}"1"{{ else }}"0"{{ end }},
+        reactionsEnabled: {{ if $reactionsEnabled }}"1"{{ else }}"0"{{ end }},
+        emitMetadata: {{ if $emitMetadata }}"1"{{ else }}"0"{{ end }},
+        inputPosition: {{ $inputPosition | jsonify }},
+        loading: {{ $loading | jsonify }},
+      };
+
+      const currentTheme = () =>
+        document.documentElement.classList.contains("dark")
+          ? config.themeDark
+          : config.themeLight;
+
+      const script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.setAttribute("data-repo", config.repo);
+      script.setAttribute("data-repo-id", config.repoId);
+      script.setAttribute("data-category", config.category);
+      script.setAttribute("data-category-id", config.categoryId);
+      script.setAttribute("data-mapping", "specific");
+      script.setAttribute("data-term", config.term);
+      script.setAttribute("data-strict", config.strict);
+      script.setAttribute("data-reactions-enabled", config.reactionsEnabled);
+      script.setAttribute("data-emit-metadata", config.emitMetadata);
+      script.setAttribute("data-input-position", config.inputPosition);
+      script.setAttribute("data-theme", currentTheme());
+      script.setAttribute("data-lang", config.lang);
+      script.setAttribute("data-loading", config.loading);
+
+      container.dataset.loaded = "true";
+      container.appendChild(script);
+
+      const syncTheme = () => {
+        const iframe = document.querySelector("iframe.giscus-frame");
+
+        if (!iframe) {
+          return;
+        }
+
+        iframe.contentWindow?.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: currentTheme(),
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      };
+
+      const observer = new MutationObserver(syncTheme);
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    })();
+  </script>
+{{ end }}

@@ -78,6 +78,7 @@ forgejoDefaultServer = "https://v11.next.forgejo.org"
   showDate = true
   showViews = true
   showLikes = true
+  showComments = false
   showDateOnlyInArticle = false
   showDateUpdated = false
   showAuthor = true
@@ -108,6 +109,20 @@ forgejoDefaultServer = "https://v11.next.forgejo.org"
   # sharingLinks = [ "linkedin", "twitter", "bluesky", "mastodon", "reddit", "pinterest", "facebook", "email", "whatsapp", "telegram", "line"]
   showZenMode = false
   # externalLinkForceNewTab = false # disable to allow external links in the same tab (defaults to true)
+
+[giscus]
+  repo = "itsnowkim/nowkim-blog-comments"
+  repoId = "R_kgDOTzQHRA"
+  category = "Blog Comments"
+  categoryId = "DIC_kwDOTzQHRM4DDAFu"
+  strict = true
+  reactionsEnabled = false
+  emitMetadata = false
+  inputPosition = "bottom"
+  loading = "lazy"
+  themeLight = "light"
+  themeDark = "dark"
+  langFallback = "en"
 
 [list]
   showHero = false
