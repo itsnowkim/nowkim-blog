@@ -7,6 +7,9 @@ baseURL = "https://nowkim.dev/"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = true
 
+# 날짜만 적은 글을 한국 시간 0시로 읽는다.
+timeZone = "Asia/Seoul"
+
 # pluralizeListTitles = "true" # hugo function useful for non-english languages, find out more in  https://gohugo.io/getting-started/configuration/#pluralizelisttitles
 
 enableRobotsTXT = true
