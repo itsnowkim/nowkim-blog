@@ -12,3 +12,6 @@ node_modules/
 # Local environment
 .env
 .env.*
+
+# Claude Code worktrees
+.claude/worktrees/
