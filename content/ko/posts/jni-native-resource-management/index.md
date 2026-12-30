@@ -210,6 +210,17 @@ public final class NativeProcessor implements AutoCloseable {
 - **`close()`**: 여러 번 호출해도 한 번만 해제한다. 호출하지 않으면 Java 객체가 수거돼도 Processor는 해제되지 않는다.
 - **`synchronized`**: 두 Thread가 동시에 `close()`를 호출해도 중복 해제되지 않게 한다. 프레임 처리 같은 메서드를 추가할 때도 같은 잠금 안에서 `handle`을 확인해야 한다.
 
+`AutoCloseable`을 구현했으므로 `NativeProcessor`도 `try-with-resources`로 쓸 수 있다.
+
+```java
+try (NativeProcessor processor = new NativeProcessor()) {
+    // processor 사용
+}  // 여기서 close()가 호출된다
+```
+
+- **한 블록 안에서만 쓸 때**: `try-with-resources`를 쓴다. `close()` 호출을 빠뜨릴 일이 없다.
+- **필드에 두고 오래 쓸 때**: 블록이 끝나면 바로 해제되므로 `try-with-resources`가 맞지 않는다. 소유한 객체가 종료될 때 `close()`를 직접 호출한다.
+
 ### JNI - 타입 변환과 호출 전달
 
 ```cpp
